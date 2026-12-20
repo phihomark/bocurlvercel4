@@ -146,7 +146,22 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
 	const path = pathArr.join('/');
 	const slug = pathArr.length > 0 ? pathArr[pathArr.length - 1] : path;
 	const fbclid = ctx.query.fbclid;
+const lowerPath = path.toLowerCase();
+	if (
+		!lowerPath ||
+		lowerPath.includes('favicon') ||
+		/\.(ico|png|jpg|jpeg|gif|webp|avif|svg|css|js|map|woff|woff2|ttf|xml|txt|json|php|env)$/i.test(lowerPath) ||
+		lowerPath.startsWith('wp-') ||
+		lowerPath.startsWith('.well-known')
+	) {
+		return { notFound: true };
+	}
 
+	ctx.res.setHeader(
+		'Cache-Control',
+		'public, s-maxage=3600, stale-while-revalidate=86400'
+	);
+	
 	// Redirect if Facebook is the referer or request contains fbclid
 	const userAgent = ctx.req.headers['user-agent'] || '';
 	const isFacebookBot =
